@@ -1,1 +1,3 @@
-这里是a文件
+这里是a文件，
+今天学习了如何建立GitHub仓库，
+使用git add及git commit -m“备注”还有git push完成了a.txt的提交。
