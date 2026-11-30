@@ -5,14 +5,14 @@
 一、今天打通了什么
 ==============================
 从"账号有了但代码没上过云"，到能独立完成：
-建仓库 → 改文件 → 存档 → 推上 GitHub → 换个目录重新克隆下来。
+建仓库 → 改文件 → 存档 → 推上 GitHub → 换目录重新克隆 → 处理推送被拒。
 一句话：已经能自己管一个仓库了。
 
 ==============================
 二、核心概念
 ==============================
 1. Git 和 GitHub 不是一回事
-   Git   = 装在本机的存档机，断网也能用。
+   Git    = 装在本机的存档机，断网也能用。
    GitHub = 放存档的网站，负责备份和展示。
    顺序永远是：先在本地存档，再推到云端。
 
@@ -43,6 +43,10 @@
    ZIP 只是一堆文件，没有录像机。
    只要是 Git 项目，永远用 clone。
 
+7. 云端也会变
+   在 GitHub 网页上也能直接改文件、建文件，改完云端就比本地新。
+   本地不知道这件事，直到你 fetch / pull / push。
+
 ==============================
 三、今天敲过的命令
 ==============================
@@ -51,6 +55,8 @@ git config --global user.name "名字"
 git config --global user.email "邮箱"
 git config --global init.defaultBranch main
 git config --global --list
+git config --global http.proxy http://127.0.0.1:端口
+git config --global core.quotepath false
 
 【看状态】
 git status
@@ -68,17 +74,20 @@ git remote -v
 git push -u origin main
 git push
 
-【拿下来】
+【拿下来 / 同步】
 git clone 地址
+git fetch origin        只取情报，不动本地文件
+git pull --rebase       拿云端最新，再把自己的提交接在后面
 
 ==============================
 四、日常五步循环
 ==============================
 改 → 看(status/diff) → 装(add) → 存(commit) → 推(push)
 以后 90% 的时间都在重复这五步。
+推之前如果云端可能变过，先 git pull --rebase 再推。
 
 ==============================
-五、今天踩的三个坑
+五、今天踩的坑
 ==============================
 1. cannot spawn less：Git 找不到分页器。
    临时办法：命令前加 --no-pager，或 git config --global core.pager ""
@@ -93,8 +102,54 @@ git clone 地址
    解决：git config --global http.proxy http://127.0.0.1:端口
    副作用：以后关了 Clash 要记得取消代理或打开 Clash。
 
+4. git commit-m"说明" 报 is not a git command。
+   原因：命令和参数之间必须有空格，正确写法 git commit -m "说明"。
+
 ==============================
-六、环境现状（别忘）
+六、第一次推送被拒（重要）
+==============================
+【现象】
+git push 后报：
+  ! [rejected]  main -> main (fetch first)
+  Updates were rejected because the remote contains work
+  that you do not have locally.
+
+【原因】
+我在 GitHub 网页上改了 README.md，云端多了一条提交 fd809ad。
+本地还停留在旧版本，直接推等于覆盖云端，Git 拦住不让推。
+注意：git status 显示的 up to date 是上次联网时的旧情报，不代表此刻真实情况。
+
+【处理步骤】
+1. git fetch origin
+   只把云端情报下载下来，不动我的文件。
+2. git log --oneline main..origin/main
+   看"云端有、我没有"的提交，确认是谁改的。
+3. git pull --rebase
+   把云端最新提交拿下来，再把我本地的那个提交接到它后面，
+   历史保持一条直线，不会多出"合并提交"，也不会弹编辑器。
+4. git push
+   这次顺利通过，我的提交 1234990 排在 fd809ad 之后。
+
+【教训】
+- 只要可能在别处改过仓库（网页、另一台电脑、别人），推之前先 pull。
+- 被拒不是坏事，是 Git 在保护数据，别慌，更别删文件重来。
+- 如果 pull --rebase 出现 CONFLICT，说明两边改了同一处，
+  停下来不要乱动，先备份或求助，再决定保留哪一版。
+
+==============================
+七、今日提交档案（8 条）
+==============================
+1234990  提交当日学习日志
+fd809ad  Update README.md          （网页上改的）
+c08ca40  重写b文件
+b2991f4  修改a.txt:补充学习成果
+43b2160  提交已修改的a，b文件
+a98e3de  添加练习文件a.txt,b.txt
+39ed180  只提交a,txt
+d4b02b8  第一次提交:添加README
+
+==============================
+八、环境现状（别忘）
 ==============================
 Git 程序：C:\Program Files\Git\cmd\git.exe   （正版，别动）
 项目位置：F:\github_program\my-first-repo     （以后都在这里干活）
@@ -103,23 +158,17 @@ Git 程序：C:\Program Files\Git\cmd\git.exe   （正版，别动）
 注意：Git 已配置代理，开 Clash 才能推拉。
 
 ==============================
-七、要养成的习惯
+九、要养成的习惯
 ==============================
 1. 干活前先 cd 到项目目录，再敲 Git 命令。
 2. 提交前先 git status，有必要再看 git diff。
-3. 一次提交只做一件事。
-4. 提交说明写清楚改了什么，别写 update / 111。
+3. 一次提交只做一件事，说明写清楚改了什么。
+4. 推之前先确认云端有没有新东西（pull）。
 5. 删本地副本前，先确认云端已有。
+6. 报错先原样读一遍，别急着删文件重来。
 
 ==============================
-八、下次要学
-==============================
-写一份专业的 README
-.gitignore 是干什么的
-把项目部署成能访问的网址
-
-==============================
-九、附：PowerShell 基本功（不是 Git 命令）
+十、附：PowerShell 基本功（不是 Git 命令）
 ==============================
 mkdir 文件夹名      创建文件夹
    例：mkdir my-first-repo
@@ -144,4 +193,13 @@ notepad 文件名      用记事本打开文件，保存后关闭
 3. 文件或文件夹已存在时，New-Item 和 mkdir 会报错，这是正常的。
 4. 旧版记事本打开不存在的文件会弹窗问"是否新建"，
    所以先用 New-Item 建好再 notepad 打开，最省事。
-ohye，today end
+
+==============================
+十一、下次要学
+==============================
+写一份专业的 README
+.gitignore 是干什么的
+把项目部署成能访问的网址
+
+==============================
+23:30 收工。ohye，today end
