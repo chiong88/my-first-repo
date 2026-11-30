@@ -1,0 +1,147 @@
+26年11月30日 GitHub 学习总结
+学习者：chiong88
+
+==============================
+一、今天打通了什么
+==============================
+从"账号有了但代码没上过云"，到能独立完成：
+建仓库 → 改文件 → 存档 → 推上 GitHub → 换个目录重新克隆下来。
+一句话：已经能自己管一个仓库了。
+
+==============================
+二、核心概念
+==============================
+1. Git 和 GitHub 不是一回事
+   Git   = 装在本机的存档机，断网也能用。
+   GitHub = 放存档的网站，负责备份和展示。
+   顺序永远是：先在本地存档，再推到云端。
+
+2. 仓库 = 文件夹 + 一台录像机
+   git init 会生成隐藏的 .git 目录，它就是录像机。
+   .git 千万不能删：删了历史全没（文件还在）。
+
+3. 一次存档经过三个地方
+   工作区   = 书桌，随便改。
+   暂存区   = 待寄的纸箱，用 git add 把改动放进去。
+   本地仓库 = 封箱存档，用 git commit。
+   关键：没 add 的东西 commit 不会收，commit 收的是"箱子里的那一批"。
+
+4. git status 的三段话
+   Changes to be committed   已装箱，等 commit
+   Changes not staged        老文件改了，但没装箱
+   Untracked files           Git 从没见过的新文件
+   坑："没 commit" 不等于 "在暂存区"。
+
+5. 远端 = 一条电话线
+   origin 是主远端的默认代号。
+   git remote add 接电话线，git remote -v 检查。
+   git push -u origin main 第一次推；-u 记住关系，以后只敲 git push。
+   push 推的是所有未上云的存档，不是单个文件。
+
+6. clone 和下载 ZIP 的区别
+   clone 带 .git 和完整历史，能继续提交推送。
+   ZIP 只是一堆文件，没有录像机。
+   只要是 Git 项目，永远用 clone。
+
+==============================
+三、今天敲过的命令
+==============================
+【配置】
+git config --global user.name "名字"
+git config --global user.email "邮箱"
+git config --global init.defaultBranch main
+git config --global --list
+
+【看状态】
+git status
+git diff
+git log --oneline
+
+【存档】
+git init
+git add 文件名          （git add . 是全部装箱）
+git commit -m "说明"
+
+【连云端】
+git remote add origin 地址
+git remote -v
+git push -u origin main
+git push
+
+【拿下来】
+git clone 地址
+
+==============================
+四、日常五步循环
+==============================
+改 → 看(status/diff) → 装(add) → 存(commit) → 推(push)
+以后 90% 的时间都在重复这五步。
+
+==============================
+五、今天踩的三个坑
+==============================
+1. cannot spawn less：Git 找不到分页器。
+   临时办法：命令前加 --no-pager，或 git config --global core.pager ""
+   根因：当时用的是 OpenClaw 自带的便携版 Git，装正版后解决。
+
+2. 把 C:\Program Files\... 直接当命令敲，报"C:\Program 不是命令"。
+   原因：路径有空格要加引号，并用 & 调用。
+   确认路径的正确姿势：(Get-Command git).Source
+
+3. git clone 报 Failed to connect to github.com:443。
+   原因：Git 不读 Windows 系统代理，浏览器读；Clash 开着也没用。
+   解决：git config --global http.proxy http://127.0.0.1:端口
+   副作用：以后关了 Clash 要记得取消代理或打开 Clash。
+
+==============================
+六、环境现状（别忘）
+==============================
+Git 程序：C:\Program Files\Git\cmd\git.exe   （正版，别动）
+项目位置：F:\github_program\my-first-repo     （以后都在这里干活）
+远端地址：https://github.com/chiong88/my-first-repo.git
+提交身份：changda / da88039848@gmail.com
+注意：Git 已配置代理，开 Clash 才能推拉。
+
+==============================
+七、要养成的习惯
+==============================
+1. 干活前先 cd 到项目目录，再敲 Git 命令。
+2. 提交前先 git status，有必要再看 git diff。
+3. 一次提交只做一件事。
+4. 提交说明写清楚改了什么，别写 update / 111。
+5. 删本地副本前，先确认云端已有。
+
+==============================
+八、下次要学
+==============================
+写一份专业的 README
+.gitignore 是干什么的
+把项目部署成能访问的网址
+
+==============================
+九、附：PowerShell 基本功（不是 Git 命令）
+==============================
+mkdir 文件夹名      创建文件夹
+   例：mkdir my-first-repo
+
+New-Item 文件名     创建空文件（中间有连字符，不能漏）
+   例：New-Item README.md
+
+cd 路径             进入某个文件夹
+   例：cd F:\github_program\my-first-repo
+   例：cd $HOME     回到用户主目录
+
+dir                 看当前文件夹里有什么
+   例：dir
+
+notepad 文件名      用记事本打开文件，保存后关闭
+   例：notepad a.txt
+
+提醒：
+1. 两类命令别混：mkdir / cd / dir / notepad 是 PowerShell 的命令；
+   Git 的命令都以 git 开头。同一个窗口里都能用，但归属不同。
+2. 名字里有空格就要加引号，例：New-Item "my note.txt"
+3. 文件或文件夹已存在时，New-Item 和 mkdir 会报错，这是正常的。
+4. 旧版记事本打开不存在的文件会弹窗问"是否新建"，
+   所以先用 New-Item 建好再 notepad 打开，最省事。
+ohye，today end
